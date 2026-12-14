@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aster Residences</title>
+<meta name="claude:search" content="A demo website for a luxury residential tower. The home screen is a looping drone film rising up a glass and stone tower at dusk, followed by a pinned photo story that zooms from the full tower to its crown and into the penthouse as you scroll, followed by an Explore Residences row, an interactive Level 04 floor plan where each unit lights up and shows its details, amenities and an enquiry form. Dark, thin-lettered, spacious design like a high-end real estate or condominium sales site.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@200;300;400&family=Noto+Sans+TC:wght@300;400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0c0e12;--bg2:#12151b;--ink:#ece7df;--mute:#9a978f;--line:rgba(236,231,223,.14);--acc:#d9a99b;--glass:#1b2232}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:300 16px/1.7 Jost,"Noto Sans TC",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+h1,h2,h3{font-weight:200;line-height:1.05;margin:0;letter-spacing:.01em}
+h2{font-size:clamp(34px,5vw,52px)}
+h3{font-size:24px;font-weight:300}
+p{margin:0;max-width:62ch;color:var(--mute)}
+.band{padding:clamp(72px,11vw,160px) max(6vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.lead{color:var(--ink);font-size:17px;margin-top:20px}
+.btn{display:inline-flex;align-items:center;gap:14px;min-height:48px;padding:0 26px;border:1px solid var(--line);border-radius:0;background:none;color:var(--ink);font:inherit;font-size:15px;letter-spacing:.04em;text-decoration:none;cursor:pointer;transition:border-color .3s,background .3s}
+.btn:hover{border-color:var(--ink);background:rgba(236,231,223,.04)}
+.btn::after{content:"";width:28px;height:1px;background:currentColor}
+:focus-visible{outline:1px solid var(--acc);outline-offset:4px}
+
+/* nav */
+nav{position:fixed;inset:0 0 auto;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px max(6vw,16px);transition:background .4s}
+nav.solid{background:rgba(12,14,18,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.logo{font-size:20px;font-weight:300;letter-spacing:.18em;text-decoration:none}
+.links{display:flex;gap:clamp(14px,3vw,36px);font-size:15px}
+.links a{text-decoration:none;color:var(--mute);transition:color .3s;padding:10px 0}
+.links a:hover{color:var(--ink)}
+@media(max-width:640px){.links a.opt{display:none}}
+
+/* hero: autoplay film */
+.intro{position:relative}
+.hero{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:#0b1220}
+#film{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:45% 50%;display:block}
+.veil{position:absolute;inset:0;background:linear-gradient(180deg,rgba(12,14,18,.5),transparent 26%,transparent 58%,rgba(12,14,18,.92));pointer-events:none}
+.shade{position:absolute;inset:0;background:#0c0e12;opacity:0;pointer-events:none}
+.ht{position:absolute;left:max(6vw,16px);right:max(6vw,16px);bottom:clamp(40px,9vh,96px);display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:24px}
+.ht h1{font-size:clamp(46px,8vw,104px);font-weight:200}
+.ht p{color:var(--ink);opacity:.82}
+.ht,.beat{text-shadow:0 2px 28px rgba(0,0,0,.55)}
+.pb{position:absolute;right:max(6vw,16px);top:92px;z-index:2;display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 18px;border:1px solid var(--line);background:rgba(12,14,18,.45);color:var(--ink);font:inherit;font-size:14px;cursor:pointer;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.pb[hidden]{display:none}
+.pb:hover{border-color:var(--ink)}
+.cue{position:absolute;left:50%;bottom:22px;width:1px;height:48px;background:linear-gradient(var(--ink),transparent);opacity:.6;animation:cue 2.4s ease-in-out infinite}
+@keyframes cue{0%,100%{transform:translateY(0);opacity:.2}50%{transform:translateY(10px);opacity:.7}}
+/* story: photo push-in, pinned */
+.story{position:relative;z-index:1;height:440vh}
+.frame{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:#0b1220;box-shadow:0 -40px 80px rgba(0,0,0,.5)}
+#still{position:absolute;inset:0;transform-origin:0 0;will-change:transform}
+#still img,#ph{width:100%;height:100%;object-fit:cover;display:block}
+#still img{object-position:50% 100%}
+#ph{position:absolute;inset:0;opacity:0;will-change:transform,opacity}
+.frame .veil{background:linear-gradient(180deg,rgba(12,14,18,.45),transparent 24%,transparent 55%,rgba(12,14,18,.85))}
+.beat{position:absolute;left:max(6vw,16px);right:max(6vw,16px);bottom:clamp(40px,10vh,110px);max-width:620px;opacity:0;will-change:opacity,transform}
+.beat h2{font-size:clamp(34px,5.5vw,64px)}
+.beat p{margin-top:16px;color:var(--ink);opacity:.85}
+.beat .no{display:block;font-size:14px;color:var(--acc);margin-bottom:14px}
+.prog{position:absolute;right:max(6vw,16px);top:50%;transform:translateY(-50%);display:grid;gap:10px}
+.prog i{display:block;width:1px;height:28px;background:var(--ink);opacity:.25;transition:opacity .4s}
+.prog i.on{opacity:.9}
+
+/* intro facts */
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:40px 32px;margin-top:clamp(56px,8vw,110px);border-top:1px solid var(--line);padding-top:40px}
+.facts b{display:block;font-weight:200;font-size:clamp(40px,5vw,60px);line-height:1;color:var(--ink)}
+.facts span{color:var(--mute);font-size:15px}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,6vw,96px);align-items:end}
+@media(max-width:820px){.split{grid-template-columns:minmax(0,1fr)}}
+
+/* residences */
+.res{background:var(--bg2)}
+.rhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:24px}
+.arrows{display:flex;gap:10px}
+.arrows button{width:48px;height:48px;border:1px solid var(--line);background:none;color:var(--ink);font:inherit;font-size:18px;cursor:pointer}
+.arrows button:hover{border-color:var(--ink)}
+.rail{display:flex;gap:clamp(16px,2.4vw,32px);overflow-x:auto;scroll-snap-type:x mandatory;margin-top:56px;padding-bottom:20px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.card{flex:0 0 min(84vw,380px);scroll-snap-align:start;border:1px solid var(--line);display:flex;flex-direction:column;transition:border-color .4s;cursor:pointer;text-align:start;background:none;color:inherit;font:inherit;padding:0}
+.card:hover{border-color:rgba(236,231,223,.45)}
+.card .ph{position:relative;aspect-ratio:4/3;overflow:hidden;border-bottom:1px solid var(--line)}
+.card .ph img{width:100%;height:100%;object-fit:cover;display:block;transition:transform 1.2s cubic-bezier(.2,.7,.2,1)}
+.card:hover .ph img{transform:scale(1.04)}
+.card .pl{position:absolute;right:14px;bottom:14px;width:34%;aspect-ratio:4/3;padding:8px;background:rgba(12,14,18,.78);border:1px solid var(--line)}
+.card .pl svg{width:100%;height:100%;display:block}
+.card .tx{padding:26px 26px 30px;display:grid;gap:10px}
+.card .k{display:flex;flex-wrap:wrap;gap:6px 20px;color:var(--mute);font-size:15px}
+.card .go{margin-top:8px;font-size:15px;color:var(--acc)}
+
+/* floor plan */
+.plan{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:clamp(28px,4vw,64px);margin-top:48px;align-items:start}
+@media(max-width:900px){.plan{grid-template-columns:minmax(0,1fr)}}
+.levels{display:flex;flex-wrap:wrap;gap:8px;margin-top:36px}
+.levels button{min-width:56px;height:44px;border:1px solid var(--line);background:none;color:var(--mute);font:inherit;font-size:15px;cursor:pointer;transition:.3s}
+.levels button:hover{color:var(--ink)}
+.levels button[aria-pressed=true]{color:var(--bg);background:var(--ink);border-color:var(--ink)}
+.board{position:relative;border:1px solid var(--line);padding:clamp(12px,2.5vw,32px);background:radial-gradient(120% 90% at 50% 40%,#151922,var(--bg))}
+.board .lv{position:absolute;top:14px;left:18px;font-size:14px;color:var(--mute)}
+.board .nth{position:absolute;top:14px;right:18px;font-size:14px;color:var(--mute)}
+#fp{width:100%;height:auto;display:block}
+#fp .u{cursor:pointer}
+#fp .u path.f{fill:rgba(236,231,223,.025);stroke:rgba(236,231,223,.5);stroke-width:2;transition:fill .35s,stroke .35s}
+#fp .u.sold path.f{fill:rgba(236,231,223,.0)}
+#fp .u:hover path.f,#fp .u:focus-visible path.f{fill:rgba(217,169,155,.16);stroke:var(--acc)}
+#fp .u.on path.f{fill:rgba(217,169,155,.28);stroke:var(--acc);stroke-width:3}
+#fp .u:focus{outline:none}
+#fp .p{stroke:rgba(236,231,223,.24);stroke-width:1.5;fill:none;pointer-events:none}
+#fp .t{stroke:rgba(236,231,223,.22);stroke-dasharray:6 6;fill:none;pointer-events:none}
+#fp .nm{fill:var(--ink);font:200 38px Jost,sans-serif;pointer-events:none;text-anchor:middle}
+#fp .sm{fill:var(--mute);font:300 20px Jost,sans-serif;pointer-events:none;text-anchor:middle}
+#fp .u.on .nm{fill:#fff}
+#fp .u.sold .nm{fill:var(--mute)}
+.info{border-top:1px solid var(--ink);padding-top:28px}
+.info .st{display:inline-block;font-size:14px;padding:4px 12px;border:1px solid var(--acc);color:var(--acc)}
+.info .st.sold{border-color:var(--line);color:var(--mute)}
+.info h3{font-size:clamp(34px,4vw,48px);font-weight:200;margin:18px 0 6px}
+.info dl{display:grid;grid-template-columns:auto 1fr;gap:14px 24px;margin:28px 0 32px;padding:24px 0;border-block:1px solid var(--line)}
+.info dt{color:var(--mute);font-size:15px}
+.info dd{margin:0;text-align:end}
+.keys{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:20px}
+.keys button{min-height:48px;border:1px solid var(--line);background:none;color:var(--ink);font:inherit;font-size:15px;text-align:start;padding:8px 14px;cursor:pointer;transition:.3s;display:flex;justify-content:space-between;gap:8px}
+.keys button span{color:var(--mute)}
+.keys button[aria-pressed=true]{border-color:var(--acc)}
+.keys button:hover{border-color:var(--ink)}
+
+/* amenities */
+.am{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));border-top:1px solid var(--line);margin-top:56px}
+.am{gap:0 28px;border-top:0}
+.am div{padding:0 0 36px;border-bottom:1px solid var(--line)}
+.am img{width:100%;aspect-ratio:4/5;object-fit:cover;display:block;margin-bottom:24px}
+.am b{display:block;font-weight:300;font-size:22px;margin-bottom:8px;color:var(--ink)}
+.am i{display:block;font-style:normal;color:var(--acc);font-size:15px;margin-bottom:22px}
+
+/* night band */
+.night{position:relative;min-height:80vh;display:grid;place-items:center;text-align:center;overflow:hidden;background:#0a0d14}
+.night>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 70%}
+.night::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(10,13,20,.35),rgba(10,13,20,.15) 50%,var(--bg))}
+.night .q{position:relative;z-index:1}
+.night h2{font-size:clamp(34px,5vw,58px)}
+.night p{margin:20px auto 0;color:var(--ink);opacity:.75}
+
+/* contact */
+form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 32px;margin-top:8px}
+@media(max-width:640px){form{grid-template-columns:minmax(0,1fr)}}
+label{display:grid;gap:6px;font-size:14px;color:var(--mute)}
+input,select{width:100%;height:48px;background:none;border:0;border-bottom:1px solid var(--line);color:var(--ink);font:inherit;font-size:16px;padding:0;border-radius:0;-webkit-appearance:none;appearance:none}
+select option{background:var(--bg)}
+input:focus,select:focus{outline:none;border-color:var(--acc)}
+.full{grid-column:1/-1}
+.ok{color:var(--acc);min-height:1.7em}
+footer{border-top:1px solid var(--line);padding:40px max(6vw,16px);display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;color:var(--mute);font-size:14px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.cue{animation:none}}
+</style>
+</head>
+<body>
+
+<nav id="nav">
+  <a class="logo" href="#top">ASTER</a>
+  <div class="links">
+    <a href="#about" class="opt">The Tower</a>
+    <a href="#residences">Residences</a>
+    <a href="#level-04">Floor Plans</a>
+    <a href="#enquire" class="opt">Enquire</a>
+  </div>
+</nav>
+
+<div class="intro">
+<header class="hero" id="top">
+  <video id="film" muted loop playsinline autoplay preload="auto" poster="img/flight-poster.jpg" aria-label="Drone flight rising along the Aster tower at dusk">
+    <source src="img/flight.mp4" type="video/mp4">
+  </video>
+  <div class="veil"></div>
+  <div class="ht" id="ht">
+    <div>
+      <h1>Aster Residences</h1>
+      <p style="margin-top:14px">41 層・128 戶・天際線上的私人居所</p>
+    </div>
+    <a class="btn" href="#residences">Explore Residences</a>
+  </div>
+  <div class="cue" id="cue"></div>
+  <div class="shade" id="shade"></div>
+  <button class="pb" id="pb" type="button" hidden>▶ Play film</button>
+</header>
+
+<section class="story" id="story" aria-label="The tower, from street to crown">
+  <div class="frame">
+    <picture id="still">
+      <source media="(min-aspect-ratio: 1/1)" srcset="img/hero-wide.jpg">
+      <img src="img/hero-tall.jpg" alt="Aster tower at dusk, its glass and pale-stone facade lit from within" loading="lazy">
+    </picture>
+    <img id="ph" src="img/res-ph.jpg" alt="Double-height penthouse living room at night" loading="lazy">
+    <div class="veil"></div>
+    <div class="beat"><span class="no">The tower</span><h2>A tower drawn<br>in quiet lines</h2><p>細長的石材垂直鰭片包覆玻璃量體，白天反射天色，夜晚透出溫暖的室內光。</p></div>
+    <div class="beat"><span class="no">Levels 05–38</span><h2>Light, held high</h2><p>每一戶都擁有至少兩個方向的落地玻璃，從清晨到夜晚，光線始終在室內流動。</p></div>
+    <div class="beat"><span class="no">The crown</span><h2>186 m,<br>above it all</h2><p>斜切的塔冠與尖塔，是城市天際線上辨識 Aster 的方式。</p></div>
+    <div class="beat"><span class="no">Penthouse · Levels 39–41</span><h2>Inside the crown</h2><p>挑高 6.8 米的客廳、懸浮石階與壁爐，370 m²（約 112 坪），三面落地玻璃迎向整座城市。</p></div>
+    <div class="prog" id="prog"><i></i><i></i><i></i><i></i></div>
+  </div>
+</section>
+</div>
+
+<section class="band" id="about">
+  <div class="wrap">
+    <div class="split">
+      <h2>Four homes<br>to a floor</h2>
+      <div>
+        <p class="lead">每層僅四戶，私人電梯直接入戶，每一戶都至少擁有兩個方向的採光與景觀。</p>
+        <p style="margin-top:16px">低樓層為私人會所與花園，中高樓層為兩房至四房邊間住宅，頂部三層保留為頂層複式。</p>
+      </div>
+    </div>
+    <div class="facts">
+      <div><b>186 m</b><span>建築高度</span></div>
+      <div><b>4</b><span>每層戶數</span></div>
+      <div><b>3.4 m</b><span>樓板淨高</span></div>
+      <div><b>2028</b><span>預計完工</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="band res" id="residences">
+  <div class="wrap">
+    <div class="rhead">
+      <div>
+        <h2>Explore Residences</h2>
+        <p class="lead">四種戶型，從 36 坪的兩房到 112 坪的頂層複式。</p>
+      </div>
+      <div class="arrows"><button id="prev" aria-label="Previous residence">←</button><button id="next" aria-label="Next residence">→</button></div>
+    </div>
+    <div class="rail" id="rail"></div>
+    <p style="margin-top:20px;font-size:14px">示範頁面：建案、戶型、面積與價格均為範例資料。</p>
+  </div>
+</section>
+
+<section class="band" id="level-04">
+  <div class="wrap">
+    <div class="split">
+      <h2 id="lvTitle">Level 04</h2>
+      <p class="lead">點選或滑過平面圖上的單位，查看房型、面積、座向與銷售狀態。也可切換其他樓層。</p>
+    </div>
+    <div class="levels" id="levels" role="group" aria-label="Choose a level"></div>
+    <div class="plan">
+      <div class="board">
+        <span class="lv" id="lvTag">Level 04</span><span class="nth">N ↑</span>
+        <svg id="fp" viewBox="0 0 1000 680" role="group" aria-label="Floor plan"></svg>
+      </div>
+      <div>
+        <div class="info" id="info" aria-live="polite"></div>
+        <div class="keys" id="keys"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="night">
+  <img src="img/night.jpg" alt="" loading="lazy">
+  <div class="q band">
+    <h2>Above the city,<br>never apart from it</h2>
+    <p>從 Level 38 的天空酒廊望出，整座城市的燈火在腳下鋪展。</p>
+  </div>
+</section>
+
+<section class="band" id="amenities">
+  <div class="wrap">
+    <h2>Private amenities</h2>
+    <div class="am">
+      <div><img src="img/am-pool.jpg" alt="" loading="lazy"><i>Level 02</i><b>25 米恆溫泳池</b><p>挑高六米的玻璃泳池廳，面向內庭花園。</p></div>
+      <div><img src="img/am-club.jpg" alt="" loading="lazy"><i>Level 03</i><b>私人會所與藏酒室</b><p>可預約的宴客廳、主廚廚房與恆溫酒窖。</p></div>
+      <div><img src="img/am-sky.jpg" alt="" loading="lazy"><i>Level 38</i><b>天空酒廊</b><p>住戶專屬的景觀酒廊與戶外露台。</p></div>
+      <div><img src="img/am-lobby.jpg" alt="" loading="lazy"><i>Lobby</i><b>24 小時禮賓服務</b><p>代客泊車、包裹收發與居家清潔安排。</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band res" id="enquire">
+  <div class="wrap split" style="align-items:start">
+    <div>
+      <h2>Arrange a<br>private viewing</h2>
+      <p class="lead">留下聯絡方式，專屬顧問將安排接待中心參觀。</p>
+    </div>
+    <form id="form">
+      <label>姓名<input id="f-name" required autocomplete="name"></label>
+      <label>電話<input id="f-tel" type="tel" required autocomplete="tel"></label>
+      <label class="full">Email<input id="f-mail" type="email" required autocomplete="email"></label>
+      <label class="full">有興趣的戶型<select id="f-type"></select></label>
+      <div class="full" style="display:flex;flex-wrap:wrap;align-items:center;gap:20px"><button class="btn" type="submit">Request a viewing</button><span class="ok" id="ok"></span></div>
+    </form>
+  </div>
+</section>
+
+<footer><span>ASTER RESIDENCES</span><span>示範網站・內容與圖像皆為虛構範例</span></footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const NS='http://www.w3.org/2000/svg';
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- hero film + photo story ---------- */
+const film=$('#film'),ht=$('#ht'),cue=$('#cue'),shade=$('#shade'),nav=$('#nav');
+const story=$('#story'),frame=$('.frame'),still=$('#still'),stillImg=still.querySelector('img'),ph=$('#ph');
+const beats=[...document.querySelectorAll('.beat')],ticks=[...document.querySelectorAll('#prog i')];
+const clamp=v=>Math.min(1,Math.max(0,v)),ease=t=>t*t*(3-2*t);
+const band=(p,a,b,c,d)=>clamp((p-a)/(b-a))*clamp((d-p)/(d-c));
+const C={wide:{iw:3200,ih:2000,cx:1950,cy:380,k:2.3},tall:{iw:1728,ih:2304,cx:830,cy:380,k:1.9}};
+const zoom=e=>{const W=frame.clientWidth,H=frame.clientHeight,d=C[(stillImg.currentSrc||'').includes('wide')?'wide':'tall'];
+  const s=Math.max(W/d.iw,H/d.ih),px=(W-d.iw*s)/2+d.cx*s,py=(H-d.ih*s)+d.cy*s,qx=W*.5,qy=H*.46,z=1+(d.k-1)*e;
+  still.style.transform=`translate(${(px+(qx-px)*e-px*z).toFixed(1)}px,${(py+(qy-py)*e-py*z).toFixed(1)}px) scale(${z.toFixed(4)})`};
+/* autoplay: force muted inline playback, retry on first interaction, offer a button if still blocked */
+const pb=$('#pb');let userPaused=false;
+film.muted=true;film.defaultMuted=true;film.setAttribute('muted','');film.playsInline=true;
+const tryPlay=()=>{if(reduce||userPaused)return;const q=film.play();if(q)q.catch(()=>{pb.hidden=false})};
+if(reduce){film.removeAttribute('autoplay');film.pause();pb.hidden=false}
+else{film.addEventListener('canplay',tryPlay,{once:true});tryPlay();
+  const kick=()=>{if(film.paused)tryPlay()};['pointerdown','touchstart','keydown'].forEach(t=>addEventListener(t,kick,{once:true,passive:true}));}
+film.addEventListener('playing',()=>{pb.hidden=false;pb.textContent='❚❚ Pause film'});
+film.addEventListener('pause',()=>{pb.textContent='▶ Play film'});
+pb.addEventListener('click',()=>{if(film.paused){userPaused=false;film.play().catch(()=>{})}else{userPaused=true;film.pause()}});
+const B=[[-.1,0,.16,.22],[.28,.34,.44,.5],[.54,.6,.68,.73],[.82,.88,1.1,1.2]];
+let ticking=false;
+const onScroll=()=>{
+  ticking=false;
+  const y=scrollY,vh=innerHeight;nav.classList.toggle('solid',y>vh*.6);
+  ht.style.opacity=clamp(1-y/(vh*.45));cue.style.opacity=clamp(.6-y/vh*2);
+  shade.style.opacity=(clamp(y/vh)*.75).toFixed(3);
+  const r=story.getBoundingClientRect(),p=clamp(-r.top/(story.offsetHeight-vh));
+  /* only play the film while some of it can be seen */
+  if(!reduce&&!userPaused){if(r.top<=0&&!film.paused)film.pause();else if(r.top>0&&film.paused)tryPlay()}
+  zoom(reduce?0:ease(clamp((p-.16)/.5)));
+  const f=clamp((p-.72)/.1);ph.style.opacity=f.toFixed(3);
+  if(!reduce)ph.style.transform=`scale(${(1.14-.12*clamp((p-.72)/.28)).toFixed(4)})`;
+  beats.forEach((b,i)=>{const o=band(p,...B[i]);b.style.opacity=o.toFixed(3);if(!reduce)b.style.transform=`translateY(${((1-o)*24).toFixed(1)}px)`});
+  const cur=p<.25?0:p<.52?1:p<.78?2:3;ticks.forEach((t,i)=>t.classList.toggle('on',i===cur));
+};
+addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(onScroll)}},{passive:true});
+addEventListener('resize',onScroll);stillImg.addEventListener('load',onScroll);onScroll();
+
+/* ---------- data ---------- */
+const types={
+  A:{name:'Residence A',kind:'三房兩廳',bed:3,bath:2.5,m2:158,ter:14,exp:'西北・雙面採光',price:'NT$ 1.48 億起'},
+  B:{name:'Residence B',kind:'兩房兩廳＋書房',bed:2,bath:2,m2:132,ter:11,exp:'東北・晨光',price:'NT$ 1.16 億起'},
+  C:{name:'Residence C',kind:'四房邊間',bed:4,bath:3.5,m2:212,ter:22,exp:'東南・三面景觀',price:'NT$ 2.05 億起'},
+  D:{name:'Residence D',kind:'兩房兩廳',bed:2,bath:2,m2:119,ter:9,exp:'西南・夕陽景',price:'NT$ 0.98 億起'}
+};
+const ping=m=>(m*0.3025).toFixed(1);
+const levels=[2,3,4,5,6,7,8].map(n=>({n,sold:{2:['A','D'],3:['B'],4:['D'],5:[],6:['A'],7:['C','B'],8:[]}[n]}));
+const lvName=n=>'Level '+String(n).padStart(2,'0');
+
+/* ---------- floor plan svg ---------- */
+const units={
+  A:{d:'M60 60 H500 V240 H380 V340 H60 Z',c:[220,170],parts:['M60 200 H300','M300 60 V200','M180 200 V340','M380 240 H300 V200'],ter:'M70 70 h150 v34 h-150 Z'},
+  B:{d:'M500 60 H940 V340 H620 V240 H500 Z',c:[780,170],parts:['M700 60 V200','M700 200 H940','M820 200 V340','M620 240 H700 V200'],ter:'M780 70 h150 v34 h-150 Z'},
+  C:{d:'M940 340 V620 H560 V440 H620 V340 Z',c:[780,500],parts:['M620 440 H940','M760 440 V620','M860 440 V620','M680 340 V440'],ter:'M840 586 h90 v24 h-90 Z M906 350 h24 v80 h-24 Z'},
+  D:{d:'M60 340 H380 V440 H560 V620 H60 Z',c:[250,520],parts:['M60 460 H240','M240 440 V620','M380 440 V540 H560','M240 540 H380'],ter:'M70 586 h150 v24 h-150 Z'}
+};
+const fp=$('#fp');
+let svg=`<rect x="40" y="40" width="920" height="600" fill="none" stroke="rgba(236,231,223,.08)" stroke-width="1"/>`;
+for(const k in units){const u=units[k];
+  svg+=`<g class="u" data-k="${k}" tabindex="0" role="button" aria-label="${types[k].name}"><path class="f" d="${u.d}"/>${u.parts.map(p=>`<path class="p" d="${p}"/>`).join('')}<path class="t" d="${u.ter}"/><text class="nm" x="${u.c[0]}" y="${u.c[1]}">04${k}</text><text class="sm" x="${u.c[0]}" y="${u.c[1]+34}">${types[k].bed} Bed · ${types[k].m2} m²</text></g>`;}
+// core
+svg+=`<g pointer-events="none"><rect x="430" y="270" width="140" height="140" fill="#1a1e27" stroke="rgba(236,231,223,.35)" stroke-width="1.5"/>
+<rect x="444" y="284" width="50" height="50" fill="none" stroke="rgba(236,231,223,.3)"/><rect x="506" y="284" width="50" height="50" fill="none" stroke="rgba(236,231,223,.3)"/>
+<path d="M444 350 h112 M444 366 h112 M444 382 h112 M444 398 h112" stroke="rgba(236,231,223,.2)"/>
+<text class="sm" x="500" y="315" style="font-size:16px">LIFT</text></g>
+<g stroke="rgba(236,231,223,.75)" stroke-width="5" pointer-events="none"><path d="M60 60 H940 M940 60 V620 M60 60 V620 M60 620 H940" stroke-dasharray="60 14"/></g>`;
+fp.innerHTML=svg;
+
+let lv=4,sel='A';
+const isSold=k=>levels.find(l=>l.n===lv).sold.includes(k);
+const renderInfo=()=>{
+  const t=types[sel],sold=isSold(sel),no=String(lv).padStart(2,'0')+sel;
+  $('#info').innerHTML=`<span class="st ${sold?'sold':''}">${sold?'已售出':'可預約參觀'}</span>
+  <h3>${no}</h3><p style="color:var(--ink)">${t.name}・${t.kind}</p>
+  <dl><dt>房 / 衛</dt><dd>${t.bed} 房・${t.bath} 衛</dd>
+  <dt>室內面積</dt><dd>${t.m2} m²（約 ${ping(t.m2)} 坪）</dd>
+  <dt>露台</dt><dd>${t.ter} m²</dd>
+  <dt>座向</dt><dd>${t.exp}</dd>
+  <dt>參考價格</dt><dd>${sold?'—':t.price}</dd></dl>
+  <a class="btn" href="#enquire" id="book">預約參觀 ${no}</a>`;
+  $('#book').onclick=()=>{$('#f-type').value=sel};
+  fp.querySelectorAll('.u').forEach(g=>{g.classList.toggle('on',g.dataset.k===sel);g.classList.toggle('sold',isSold(g.dataset.k));g.querySelector('.nm').textContent=String(lv).padStart(2,'0')+g.dataset.k});
+  $('#keys').innerHTML=Object.keys(types).map(k=>`<button data-k="${k}" aria-pressed="${k===sel}">${String(lv).padStart(2,'0')}${k}<span>${isSold(k)?'已售':types[k].m2+' m²'}</span></button>`).join('');
+};
+const pick=k=>{sel=k;renderInfo()};
+fp.addEventListener('click',e=>{const g=e.target.closest('.u');if(g)pick(g.dataset.k)});
+fp.addEventListener('keydown',e=>{const g=e.target.closest('.u');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pick(g.dataset.k)}});
+fp.addEventListener('mouseover',e=>{const g=e.target.closest('.u');if(g&&g.dataset.k!==sel&&matchMedia('(hover:hover)').matches)pick(g.dataset.k)});
+$('#keys').addEventListener('click',e=>{const b=e.target.closest('button');if(b)pick(b.dataset.k)});
+
+const setLevel=n=>{lv=n;$('#lvTitle').textContent=lvName(n);$('#lvTag').textContent=lvName(n);
+  $('#levels').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n===n));renderInfo();};
+$('#levels').innerHTML=levels.map(l=>`<button data-n="${l.n}" aria-pressed="false">${String(l.n).padStart(2,'0')}</button>`).join('');
+$('#levels').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setLevel(+b.dataset.n)});
+const fromHash=()=>{const m=location.hash.match(/^#level-0?(\d)$/);if(m&&levels.some(l=>l.n===+m[1]))setLevel(+m[1])};
+setLevel(4);fromHash();addEventListener('hashchange',fromHash);
+
+/* ---------- residences rail ---------- */
+const mini=k=>{const u=units[k];return `<svg viewBox="40 40 920 600" aria-hidden="true"><path d="M60 60 H940 V620 H60 Z" fill="none" stroke="rgba(236,231,223,.35)" stroke-width="8"/>${Object.keys(units).filter(o=>o!==k).map(o=>`<path d="${units[o].d}" fill="none" stroke="rgba(236,231,223,.3)" stroke-width="5"/>`).join('')}<path d="${u.d}" fill="rgba(217,169,155,.35)" stroke="#d9a99b" stroke-width="12"/>${u.parts.map(p=>`<path d="${p}" stroke="rgba(236,231,223,.6)" stroke-width="5" fill="none"/>`).join('')}<path d="${u.ter}" fill="none" stroke="rgba(236,231,223,.5)" stroke-dasharray="16 12" stroke-width="5"/></svg>`};
+const cards=[...Object.keys(types).map(k=>({k,...types[k]})),{k:'PH',name:'Penthouse',kind:'頂層複式・Level 39–41',bed:4,bath:5,m2:370,ter:86,exp:'360° 全景'}];
+$('#rail').innerHTML=cards.map(c=>`<button class="card" data-k="${c.k}">
+  <div class="ph"><img src="img/res-${c.k.toLowerCase()}.jpg" alt="${c.name} interior" loading="lazy"><div class="pl">${c.k==='PH'?`<svg viewBox="0 0 400 300" aria-hidden="true"><path d="M60 250 V110 L200 60 L340 110 V250 Z" fill="rgba(217,169,155,.12)" stroke="#d9a99b" stroke-width="2"/><path d="M60 170 H340 M200 110 V250 M130 170 V250 M270 170 V250" stroke="rgba(236,231,223,.4)" fill="none"/><path d="M40 250 H360" stroke="rgba(236,231,223,.3)"/></svg>`:mini(c.k)}</div></div>
+  <div class="tx"><h3>${c.name}</h3><p style="color:var(--ink)">${c.kind}</p>
+  <div class="k"><span>${c.bed} 房</span><span>${c.bath} 衛</span><span>${c.m2} m²・${ping(c.m2)} 坪</span></div>
+  <span class="go">${c.k==='PH'?'僅限私人預約':'在 Level 04 查看 →'}</span></div></button>`).join('');
+$('#rail').addEventListener('click',e=>{const b=e.target.closest('.card');if(!b)return;
+  if(b.dataset.k==='PH'){$('#f-type').value='PH';$('#enquire').scrollIntoView();return}
+  setLevel(4);pick(b.dataset.k);history.replaceState(null,'','#level-04');$('#level-04').scrollIntoView();});
+const step=d=>{const r=$('#rail');r.scrollBy({left:d*(r.firstElementChild.offsetWidth+24),behavior:reduce?'auto':'smooth'})};
+$('#prev').onclick=()=>step(-1);$('#next').onclick=()=>step(1);
+$('#rail').addEventListener('keydown',e=>{if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)});
+
+/* ---------- form ---------- */
+$('#f-type').innerHTML=cards.map(c=>`<option value="${c.k}">${c.name}・${c.kind}</option>`).join('');
+$('#form').addEventListener('submit',e=>{e.preventDefault();$('#ok').textContent='這是示範頁面，表單不會送出。';});
+}
+</script>
+</body>
+</html>
